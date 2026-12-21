@@ -56,6 +56,25 @@ Mặc định công cụ đo Pharos. Bạn cũng có thể chọn `monad`, `ethe
 
 ## Khi chia sẻ báo cáo
 
+Khi mod hỏi địa chỉ RPC nào gặp lỗi, bạn có thể gửi một tin nhắn ngắn bằng tiếng Việt hoặc tiếng Anh.
+
+1. Sau khi kiểm tra, chọn **Báo cáo hỗ trợ**.
+2. Chọn ngôn ngữ của tin nhắn. Bạn có thể viết báo cáo tiếng Anh ngay khi đang dùng giao diện tiếng Việt mà không cần đo lại.
+3. Xem trước rồi nhấn **Sao chép báo cáo**. Nếu trình duyệt chặn thao tác này, hãy sao chép thủ công phần chữ đã chọn. Dán vào cuộc trò chuyện khi bạn muốn gửi.
+
+Báo cáo nhóm kết quả theo mạng, giữ tên miền của RPC có sẵn, thay địa chỉ tự thêm bằng số thứ tự và bỏ nội dung lỗi gốc. Xem trước và sao chép không gọi lại RPC hay tự gửi tin nhắn. Đây là ví dụ với dữ liệu giả lập.
+
+```text
+RPC Pulse · DEMO · Dữ liệu mẫu
+
+Pharos (ID 1672) · 3/3 đạt
+• rpc.pharos.xyz · Đạt · 73 ms · #25708344
+• pharos.drpc.org · Đạt · 119 ms · #25708344
+• infra.originstake.com · Đạt · 185 ms · #25708343
+```
+
+### Tải JSON
+
 Báo cáo minh họa có `mode: "DEMO"` và không có thời điểm đo. Báo cáo thực tế có mốc giờ UTC. Chain ID và số block được ghi dưới dạng chuỗi số thập phân để giữ độ chính xác. Báo cáo ẩn URL tự thêm và nội dung lỗi gốc từ nhà cung cấp. Hãy xem lại trước khi chia sẻ.
 
 Nhà cung cấp RPC có thể thấy địa chỉ IP của bạn. Công cụ không dùng dịch vụ phân tích truy cập và không lưu các URL tự thêm sau khi tải lại trang. Chỉ dùng URL công khai mà bạn tin cậy. Không nhập khóa riêng, cụm từ khôi phục hay API key. Công cụ chỉ kiểm tra định dạng URL. Không dùng mã này làm máy chủ trung gian nhận URL từ người lạ.

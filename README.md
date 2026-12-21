@@ -56,6 +56,25 @@ The default is Pharos. Other filters are `monad`, `ethereum`, `base` and `bnb`. 
 
 ## Sharing a report
 
+When support asks which RPC failed, you can send a short message in English or Vietnamese.
+
+1. After running checks, choose **Support report**.
+2. Pick the language for the message. This leaves your interface language and measurements unchanged.
+3. Review the preview and choose **Copy support report**. If the browser blocks clipboard access, copy the selected text manually. Paste it into your support chat when ready.
+
+A report groups results by network. It shows public preset hosts, replaces custom addresses with numbered labels and leaves out raw error messages. Creating or copying the preview makes no further RPC calls and sends no messages. Here is a fictional example.
+
+```text
+RPC Pulse · DEMO · Sample data
+
+Pharos (ID 1672) · 3/3 passed
+• rpc.pharos.xyz · Passed · 73 ms · #25708344
+• pharos.drpc.org · Passed · 119 ms · #25708344
+• infra.originstake.com · Passed · 185 ms · #25708343
+```
+
+### JSON export
+
 Demo reports have `mode: "DEMO"` and a null timestamp. Live reports include a UTC timestamp. Chain IDs and block heights are decimal strings to preserve large values. Reports omit custom URLs and raw provider messages. Review a report before posting it.
 
 RPC providers see normal network metadata, including your IP address. The app has no analytics and does not store addresses across reloads. Only use public URLs you trust. Never enter a private key, seed phrase or API key. URL validation checks the format only. Do not run the checker as a public proxy for untrusted input.

@@ -2,7 +2,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
-const { presets, readQuantity, publicUrl, probe, checkAll, report } = require('./rpc.js');
+const { presets, readQuantity, publicUrl, probe, checkAll, report, supportText } = require('./rpc.js');
 const target = presets[0];
 
 function reply(id, result) {
@@ -127,4 +127,58 @@ test('CLI shows usage and rejects unknown networks without contacting any provid
   const run = arg => spawnSync(process.execPath, [require.resolve('./check.cjs'), arg], { encoding: 'utf8' });
   assert.equal(run('--help').status, 0);
   assert.equal(run('bad-network').status, 2);
+});
+
+const at = '2026-12-21T01:05:00.123Z';
+const success = { status: 'ok', chain: '1672', block: '9007199254740993', samples: [0, 2, 0], median: 0 };
+
+test('support text keeps UTC time, exact block heights and zero latency', () => {
+  const text = supportText(report([target], [success], false, at));
+  assert.match(text, /2026-12-21 01:05:00 UTC/);
+  assert.match(text, /Pharos \(ID 1672\) · 1\/1 passed/);
+  assert.match(text, /rpc\.pharos\.xyz · Passed · 0 ms · #9007199254740993/);
+});
+
+test('the same snapshot can be shared in Vietnamese or English without mutation', () => {
+  const snapshot = report([target], [{ status: 'mismatch', chain: '1' }], false, at);
+  const original = JSON.stringify(snapshot);
+  assert.match(supportText(snapshot, 'vi'), /Sai mạng · ID trả về 1/);
+  assert.match(supportText(snapshot, 'en'), /Wrong chain · received ID 1/);
+  assert.equal(JSON.stringify(snapshot), original);
+});
+
+test('support previews label fictional data and skip custom endpoints in demos', () => {
+  const entry = { ...target, custom: true, number: 2, url: 'https://hidden.example.org/token' };
+  const snapshot = report([target, entry], [success, { status: 'skipped' }], true);
+  const text = supportText(snapshot, 'vi');
+  assert.match(text, /DEMO · Dữ liệu mẫu/);
+  assert.match(text, /RPC tự thêm 2 · Bỏ qua/);
+  assert.doesNotMatch(text, /UTC|hidden|token/);
+  assert.match(supportText(snapshot), /DEMO · Sample data/);
+});
+
+test('only known preset hosts can appear in support text', () => {
+  const secret = 'https://private.example.org/secret';
+  const custom = { ...target, custom: true, number: 3, url: secret };
+  const snapshot = report([custom], [{ status: 'network', message: secret }], false, at);
+  assert.match(supportText(snapshot), /Custom RPC 3 · Connection or CORS error/);
+  assert.doesNotMatch(supportText(snapshot), /private|secret|https/);
+  snapshot.results[0].endpoint = secret;
+  snapshot.results[0].status = secret;
+  snapshot.results[0].network = secret;
+  assert.doesNotMatch(supportText(snapshot), /private|secret|https/);
+});
+
+test('groups by network and omits incomplete readings from failures', () => {
+  const monad = presets.find(p => p.key === 'monad');
+  const snapshot = report([target, monad, presets[1]], [
+    { status: 'limited', block: '101', samples: [444] }, { status: 'stopped' }, success
+  ], false, at);
+  const text = supportText(snapshot);
+  assert.equal(text.match(/Pharos \(ID/g).length, 1);
+  assert.match(text, /Pharos \(ID 1672\) · 1\/2 passed/);
+  assert.match(text, /Monad \(ID 143\) · 0\/1 passed/);
+  assert.match(text, /Rate limited/);
+  assert.match(text, /Stopped/);
+  assert.doesNotMatch(text, /444 ms|#101/);
 });
