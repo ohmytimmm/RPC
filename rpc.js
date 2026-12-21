@@ -133,7 +133,49 @@
       })
     };
   }
-  const api = { networks, presets, publicUrl, readQuantity, probe, checkAll, report };
+  // Format the same redacted snapshot as the JSON download. Only display
+  // provider hostnames from the preset list, never arbitrary endpoint text.
+  function supportText(snapshot, language = 'en') {
+    const vi = language === 'vi';
+    const statusLabels = vi ? {
+      ok: 'Đạt', timeout: 'Quá 5 giây', limited: 'Giới hạn lượt gọi', denied: 'Bị từ chối',
+      network: 'Lỗi kết nối hoặc CORS', mismatch: 'Sai mạng', rpc: 'Lỗi RPC',
+      invalid: 'Phản hồi không hợp lệ', http: 'Lỗi HTTP', badUrl: 'URL không hợp lệ',
+      skipped: 'Bỏ qua', stopped: 'Đã dừng'
+    } : {
+      ok: 'Passed', timeout: 'Timed out after 5s', limited: 'Rate limited', denied: 'Access denied',
+      network: 'Connection or CORS error', mismatch: 'Wrong chain', rpc: 'RPC error',
+      invalid: 'Invalid response', http: 'HTTP error', badUrl: 'Invalid URL',
+      skipped: 'Skipped', stopped: 'Stopped'
+    };
+    const title = snapshot.mode === 'DEMO' ? (vi ? 'DEMO · Dữ liệu mẫu' : 'DEMO · Sample data')
+      : new Date(snapshot.checkedAt).toISOString().slice(0, 19).replace('T', ' ') + ' UTC';
+    const lines = ['RPC Pulse · ' + title];
+    for (const network of networks) {
+      const rows = snapshot.results.filter(r => r.expectedChainId === String(network.chainId));
+      if (!rows.length) continue;
+      const passed = rows.filter(r => r.status === 'ok').length;
+      lines.push('', network.name + ' (ID ' + network.chainId + ') · ' +
+        passed + '/' + rows.length + (vi ? ' đạt' : ' passed'));
+      for (const r of rows) {
+        const url = network.urls.find(u => u === r.endpoint);
+        const number = /^custom-(\d+)$/.exec(r.endpoint)?.[1];
+        const label = url ? new URL(url).hostname :
+          (vi ? 'RPC tự thêm' : 'Custom RPC') + (number ? ' ' + number : '');
+        const parts = [label, Object.hasOwn(statusLabels, r.status) ? statusLabels[r.status] : '—'];
+        if (r.status === 'mismatch' && /^\d+$/.test(r.reportedChainId)) {
+          parts.push((vi ? 'ID trả về ' : 'received ID ') + r.reportedChainId);
+        }
+        if (r.status === 'ok') {
+          if (Number.isFinite(r.medianMs)) parts.push(r.medianMs + ' ms');
+          if (/^\d+$/.test(r.lastBlock)) parts.push('#' + r.lastBlock);
+        }
+        lines.push('• ' + parts.join(' · '));
+      }
+    }
+    return lines.join('\n');
+  }
+  const api = { networks, presets, publicUrl, readQuantity, probe, checkAll, report, supportText };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RpcPulse = api;
 })(globalThis);

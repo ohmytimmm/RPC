@@ -64,7 +64,10 @@
       </div>
       <div id="summary" hidden>
         <span id="mode"></span><span id="progress" aria-live="polite"></span>
-        <button class="plain" id="save"><svg class="icon"><use href="#i-export"/></svg><span data-msg="save"></span></button>
+        <div class="report-tools" id="report-tools" hidden>
+          <button class="plain" id="support" aria-haspopup="dialog"><svg class="icon"><use href="#i-copy"/></svg><span data-msg="support"></span></button>
+          <button class="plain" id="save"><svg class="icon"><use href="#i-export"/></svg><span data-msg="save"></span></button>
+        </div>
       </div>
       <table aria-labelledby="list-title">
         <thead><tr>
@@ -78,6 +81,23 @@
     </section>
     <noscript>Please enable JavaScript to run checks. Vui lòng bật JavaScript để kiểm tra RPC.</noscript>
   </main>
+  <dialog id="preview" aria-labelledby="preview-title">
+    <div class="dialog-title">
+      <h2 id="preview-title" data-msg="support"></h2>
+      <button class="plain close"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <p data-msg="supportHint"></p>
+    <div class="preview-options">
+      <label for="report-language" data-msg="reportLanguage"></label>
+      <select id="report-language">
+        <option value="en" lang="en">English</option>
+        <option value="vi" lang="vi">Tiếng Việt</option>
+      </select>
+    </div>
+    <textarea id="report-text" aria-labelledby="preview-title" spellcheck="false" readonly></textarea>
+    <p id="manual-copy" role="status" hidden data-msg="manualCopy"></p>
+    <button class="primary" id="copy-report"><svg class="icon"><use href="#i-copy"/></svg><span data-msg="copyReport"></span></button>
+  </dialog>
   <dialog id="guide" aria-labelledby="guide-title">
     <div class="dialog-title"><h2 id="guide-title" data-msg="help"></h2><button class="plain close"><svg class="icon"><use href="#i-x"/></svg></button></div>
     <h3 data-msg="what"></h3><p data-msg="explain"></p>

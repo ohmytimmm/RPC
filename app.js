@@ -1,10 +1,14 @@
 (() => {
   'use strict';
-  const { networks, presets, publicUrl, checkAll, report } = window.RpcPulse;
+  const { networks, presets, publicUrl, checkAll, report, supportText } = window.RpcPulse;
   const $ = id => document.getElementById(id);
   const icon = name => '<svg class="icon" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
   const copy = {
     en: {
+      support: 'Support report', copyReport: 'Copy support report', reportLanguage: 'Report language',
+      supportHint: 'Custom RPC addresses are hidden. Review this text before sharing it. Nothing is sent automatically.',
+      reportCopied: 'Report copied. Paste it into your support chat.',
+      manualCopy: 'The browser blocked clipboard access. Copy the selected text with Ctrl+C, ⌘C or your device’s Copy command.',
       title: 'Check your RPC', intro: 'Verify chain IDs, compare response times and see the latest block from each endpoint.',
       run: 'Run checks', again: 'Run again', stop: 'Stop', demo: 'Try demo', exit: 'Exit demo', sample: 'Demo data',
       endpoints: 'Endpoints', all: 'All networks', add: 'Add RPC', live: 'Live check',
@@ -38,6 +42,10 @@
       }
     },
     vi: {
+      support: 'Báo cáo hỗ trợ', copyReport: 'Sao chép báo cáo', reportLanguage: 'Ngôn ngữ báo cáo',
+      supportHint: 'Các địa chỉ RPC tự thêm đã được ẩn. Bạn có thể xem lại trước khi chia sẻ. Công cụ không tự gửi báo cáo.',
+      reportCopied: 'Đã sao chép. Bạn có thể dán báo cáo vào cuộc trò chuyện.',
+      manualCopy: 'Trình duyệt chặn sao chép tự động. Nhấn Ctrl+C, ⌘C hoặc chọn Sao chép trên điện thoại để sao chép phần đã chọn.',
       title: 'Kiểm tra RPC', intro: 'Xác nhận Chain ID, so sánh tốc độ phản hồi và xem block mới nhất từ từng địa chỉ RPC.',
       run: 'Kiểm tra', again: 'Kiểm tra lại', stop: 'Dừng', demo: 'Xem thử', exit: 'Thoát mẫu', sample: 'Dữ liệu mẫu',
       endpoints: 'Danh sách RPC', all: 'Tất cả mạng', add: 'Thêm RPC', live: 'Đo thực tế',
@@ -157,7 +165,7 @@
     $('demo').disabled = $('filter').disabled = busy;
     $('add').disabled = busy || demo;
     $('summary').hidden = mode === 'ready';
-    $('save').hidden = busy;
+    $('report-tools').hidden = busy || mode === 'ready';
     text('mode', demo ? t.sample : t.live);
     const checked = list.map(e => results.get(e.id)?.status).filter(s => s && !['checking','queued','stopped'].includes(s));
     const passed = checked.filter(s => s === 'ok').length;
@@ -270,9 +278,37 @@
     stamp = new Date().toISOString();
     render();
   };
-  $('save').onclick = () => {
+  function currentReport() {
     const list = targets();
-    const data = report(list, list.map(e => results.get(e.id)), mode === 'demo', stamp);
+    return report(list, list.map(e => results.get(e.id)), mode === 'demo', stamp);
+  }
+  function previewReport() {
+    const language = $('report-language').value;
+    $('manual-copy').hidden = true;
+    $('report-text').lang = language;
+    $('report-text').value = supportText(currentReport(), language);
+    $('report-text').scrollTop = 0;
+  }
+  $('support').onclick = () => {
+    $('report-language').value = lang;
+    previewReport();
+    $('preview').showModal();
+  };
+  $('report-language').onchange = previewReport;
+  $('copy-report').onclick = async () => {
+    const field = $('report-text');
+    try {
+      await navigator.clipboard.writeText(field.value);
+      $('preview').close();
+      notify(t.reportCopied);
+    } catch {
+      $('manual-copy').hidden = false;
+      field.focus();
+      field.select();
+    }
+  };
+  $('save').onclick = () => {
+    const data = currentReport();
     const blob = new Blob([JSON.stringify(data, null, 2) + '\n'], { type: 'application/json' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
