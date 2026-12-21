@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light">
+  <title>RPC Pulse</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="rpc.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m6 4 13 8-13 8z" fill="currentColor" stroke-width="2.8"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6c-1.5.8-1.5 1-1.5 2.4m0 3h.01"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2.5"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12c6-10 14-10 20 0-6 10-14 10-20 0Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5Z"/><path d="m8.5 12 2.5 2.5 5-5"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h18M6 12h12m-9 6h6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" stroke-width="2.6"/></symbol>
+  </svg>
+  <header><div class="wrap top">
+    <div class="brand">
+      <svg viewBox="0 0 38 38" width="35" height="35" aria-hidden="true">
+        <rect width="38" height="38" rx="11" fill="#245bfb"/>
+        <path d="M6 20h6l4-11 5 20 4-12 2 3h5" fill="none" stroke="white" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>RPC Pulse
+    </div>
+    <div class="tools">
+      <button id="help" class="plain"><svg class="icon"><use href="#i-help"/></svg><span data-msg="help"></span></button>
+      <div class="languages" role="group" aria-label="Language / Ngôn ngữ"><button id="en" lang="en">EN</button><button id="vi" lang="vi">VI</button></div>
+    </div>
+  </div></header>
+  <main class="wrap">
+    <section class="hero">
+      <svg id="wave" viewBox="0 0 850 280" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="intro">
+        <h1 data-msg="title"></h1>
+        <p data-msg="intro"></p>
+        <div class="actions">
+          <button id="run" class="primary"></button>
+          <button id="demo"></button>
+        </div>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="list-title">
+      <div class="bar">
+        <h2 id="list-title"><span data-msg="endpoints"></span> <span id="count"></span></h2>
+        <div class="actions">
+          <label class="filter">
+            <svg class="icon"><use href="#i-filter"/></svg>
+            <select id="filter"></select>
+            <svg class="icon arrow"><use href="#i-down"/></svg>
+          </label>
+          <button id="add"><svg class="icon"><use href="#i-plus"/></svg><span data-msg="add"></span></button>
+        </div>
+      </div>
+      <div id="summary" hidden>
+        <span id="mode"></span><span id="progress" aria-live="polite"></span>
+        <button class="plain" id="save"><svg class="icon"><use href="#i-export"/></svg><span data-msg="save"></span></button>
+      </div>
+      <table aria-labelledby="list-title">
+        <thead><tr>
+          <th data-msg="network"></th><th data-msg="address"></th>
+          <th data-msg="status"></th><th data-msg="block"></th>
+          <th data-msg="latency"></th><th><span class="sr" data-msg="details"></span></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="note"><svg class="icon"><use href="#i-shield"/></svg><span data-msg="privacy"></span></div>
+    </section>
+    <noscript>Please enable JavaScript to run checks. Vui lòng bật JavaScript để kiểm tra RPC.</noscript>
+  </main>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="dialog-title"><h2 id="guide-title" data-msg="help"></h2><button class="plain close"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <h3 data-msg="what"></h3><p data-msg="explain"></p>
+    <h3 data-msg="how"></h3><p data-msg="method"></p>
+    <h3 data-msg="security"></h3><p data-msg="warning"></p>
+  </dialog>
+  <dialog id="custom" aria-labelledby="custom-title">
+    <div class="dialog-title"><h2 id="custom-title" data-msg="add"></h2><button class="plain close"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <form id="newrpc">
+      <label for="target" data-msg="expected"></label><select id="target"></select>
+      <label for="url" data-msg="address"></label>
+      <input id="url" type="url" autocomplete="off" spellcheck="false" placeholder="https://rpc.example.org" required maxlength="500">
+      <p data-msg="urlHint"></p><p id="invalid" role="alert"></p>
+      <button class="primary" data-msg="add"></button>
+    </form>
+  </dialog>
+  <div id="toast" role="status"></div>
+</body>
+</html>
